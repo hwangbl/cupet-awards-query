@@ -160,9 +160,11 @@ const isVerified=row=>!isOrganizerProvisional(row)&&(!!row.official_report||Stri
 function sourceLink(url,label='查看高校官方报道'){try{const u=new URL(url);return u.protocol==='https:'?'<a class="source" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':''}catch{return ''}}
 function organizerSource(report){
  const list=report.provisional_list_source;
- return [list?.filename||report.source_title||'组委会现场拟授名单',
-  Number.isInteger(list?.page)?'第 '+list.page+' 页':'',
-  Number.isInteger(list?.row_number)?'序号 '+list.row_number:''].filter(Boolean).join(' · ');
+ const page=list?.page??report.source_page;
+ const row=list?.row_number??report.source_row_number;
+ return [list?.filename||report.source_filename||report.source_title||'组委会现场拟授名单',
+  Number.isInteger(page)?'第 '+page+' 页':'',
+  Number.isInteger(row)?'序号 '+row:''].filter(Boolean).join(' · ');
 }
 function maskName(value){
  const name=typeof value==='string'?value.trim():'';
