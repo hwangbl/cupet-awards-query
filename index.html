@@ -155,6 +155,7 @@ function canonicalSchool(value){
 let controller, rows=[], school='', loaded=false, currentFailed=false;
 const historyResults=new Map();
 const countAward=(data,level)=>data.filter(row=>row.award_level===level).length;
+const summaryTrack=row=>row.official_report?.track==='讲课类（校企合作）'?'讲课类（校企合作）':row.category;
 const isOrganizerProvisional=row=>['organizer_provisional','committee_notice'].includes(row.official_report?.source_type)||String(row.status).includes('公示');
 const isVerified=row=>!isOrganizerProvisional(row)&&(!!row.official_report||String(row.status).startsWith('高校官网核实'));
 function sourceLink(url,label='查看高校官方报道'){try{const u=new URL(url);return u.protocol==='https:'?'<a class="source" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>':''}catch{return ''}}
@@ -205,7 +206,7 @@ function render(){
  const level=el('award-filter').value, shown=rows.filter(x=>level==='all'||x.award_level===level);
  el('stats').innerHTML=rows.length?[['2026 年已收录',rows.length],...historyLevels.map(level=>[level,countAward(rows,level)])].map(([a,b])=>'<div class="stat"><strong>'+b+'</strong><span>'+a+'</span></div>').join(''):'';
  el('count').textContent=school+' · 2026 年已收录 '+rows.length+' 项 · 当前显示 '+shown.length+' 项';
- el('track-summary').textContent=shown.length?cats.map(c=>[c,shown.filter(x=>x.category===c).length]).filter(([,n])=>n).map(([c,n])=>c+' '+n+' 项').join(' · '):'';
+ el('track-summary').textContent=shown.length?cats.map(c=>[c,shown.filter(row=>summaryTrack(row)===c).length]).filter(([,n])=>n).map(([c,n])=>c+' '+n+' 项').join(' · '):'';
  el('results').innerHTML=shown.length?shown.map(card).join(''):'<div class="empty">'+(rows.length?'暂未收录该校'+esc(level)+'作品；不代表未获奖。':'未查到该高校，请检查全称；未收录不代表未获奖。')+'</div>';
 }
 function renderHistory(year){
@@ -318,7 +319,7 @@ function makeSummaryCanvas(){
  const schoolLines=wrap(school,width-2*margin);
  const pending=rows.filter(row=>isOrganizerProvisional(row)||(row.award_level==='一等奖'&&!isVerified(row))).length;
  const tracks=cats.flatMap(category=>{
-  const count=rows.filter(row=>row.category===category).length;
+  const count=rows.filter(row=>summaryTrack(row)===category).length;
   return count?[category+' '+count+' 项']:[];
  });
  const yCurrent=200+(schoolLines.length-1)*64;
