@@ -4,38 +4,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, {headers});
   if (req.method !== 'GET') return reply({}, 405);
   const params = new URL(req.url).searchParams;
-  if (params.get('rankings') === 'true') {
-    const year = params.get('year') ?? '2026';
-    if (!['2020','2021','2022','2023','2024','2025','2026'].includes(year)) return reply({error:'暂无该年度数据'}, 400);
-    try {
-      const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      if (!key) return reply({error:'查询暂不可用'}, 503);
-      const historical = year !== '2026';
-      const counts = new Map();
-      for (let offset=0; ; offset+=1000) {
-        const url = new URL(Deno.env.get('SUPABASE_URL') + '/rest/v1/' + (historical ? 'cupet_historical_awards' : 'cupet_awards'));
-        url.searchParams.set('select',historical?'merged_school,award_level':'merged_school,award_level,excluded_from_statistics:official_report->excluded_from_statistics');
-        if (historical) url.searchParams.set('competition_year','eq.'+year);
-        if (!historical && params.get('scope') === 'regular') url.searchParams.set('category','neq.国际赛道');
-        url.searchParams.set('order',historical?'source_row.asc':'category.asc,id.asc');
-        url.searchParams.set('limit','1000');
-        url.searchParams.set('offset',String(offset));
-        const response=await fetch(url,{headers:{apikey:key,Authorization:'Bearer '+key}});
-        if (!response.ok) return reply({error:'查询暂不可用'},503);
-        const data=await response.json();
-        for (const item of data) {
-          if (item.excluded_from_statistics === true) continue;
-          const name=typeof item.merged_school==='string'?item.merged_school.trim():'';
-          if (!name) continue;
-          if (!counts.has(name)) counts.set(name,{school:name,first:0,second:0,third:0,excellent:0});
-          const field={'一等奖':'first','二等奖':'second','三等奖':'third','优秀奖':'excellent'}[item.award_level];
-          if(field) counts.get(name)[field]++;
-        }
-        if(data.length<1000)break;
-      }
-      return reply({year,schools:Array.from(counts.values())});
-    } catch { return reply({error:'查询暂不可用'},503); }
-  }
+  if (params.has('rankings')) return reply({error:'排名功能已关闭'}, 404);
   if (params.get('recent_schools') === 'true') {
     try {
       const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
