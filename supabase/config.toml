@@ -2,3 +2,6 @@ project_id = "cupet-awards-query"
 
 [functions.cupet-comments]
 verify_jwt = false
+
+[functions.school-search]
+verify_jwt = false
