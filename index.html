@@ -180,8 +180,8 @@ function awardDetails(x){
  const award=organizerProvisional||(!verified&&level==='一等奖')?'拟授'+level:level;
  const awardStyle=level==='一等奖'?'award-first':'award-second';
  const inferred=r?.track_assessment?.method==='rules_inferred';
- const team=Array.isArray(r?.students)&&r.students.length?r.students.map(maskName).join('、')+(r.students_complete===false?'（来源列出，可能不全）':''):organizerProvisional?'公示未列出':'报道未明确分组或未公布';
- const teachers=Array.isArray(r?.teachers)&&r.teachers.length?r.teachers.map(maskName).join('、'):organizerProvisional?'公示未列出':'报道未明确或未公布';
+ const team=Array.isArray(r?.students)&&r.students.length?r.students.map(maskName).join('、')+(r.students_complete===false?'（来源列出，可能不全）':''):organizerProvisional?'姓名待核或暂未录入':'报道未明确分组或未公布';
+ const teachers=Array.isArray(r?.teachers)&&r.teachers.length?r.teachers.map(maskName).join('、'):organizerProvisional?'姓名待核或暂未录入':'报道未明确或未公布';
  const track=r?.track||x.category;
  const status=organizerProvisional?'组委会拟授奖公示':verified?(r?.source_type==='official_wechat_capture'?'高校公众号核实':'高校官网核实'):x.status||'待核实';
  const original=organizerProvisional?'组委会拟授奖公示名单':x.record_origin==='official_news'?'高校官方报道补录':('原序号 '+x.id+(x.page==null?'':' · 名单第 '+x.page+' 页'));
