@@ -150,6 +150,7 @@ Deno.serve(async (req) => {
         students:Array.isArray(report.students) ? report.students.map(maskName) : null,
         teachers:Array.isArray(report.teachers) ? report.teachers.map(maskName) : null,
         students_complete:report.students_complete,
+        teachers_complete:report.teachers_complete,
         track:report.track, uncertainties:report.uncertainties || [],
         track_assessment:report.track_assessment ? {
           method:report.track_assessment.method, basis:report.track_assessment.basis,
